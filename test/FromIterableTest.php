@@ -9,6 +9,13 @@ class FromIterableTest extends AsyncTestCase
 {
     private const TIMEOUT = 0.1;
 
+    public function testArrayIterationUsesSequentialPositions(): void
+    {
+        $iterator = Pipeline::fromIterable(['first' => 'a', 'second' => null, 'third' => 'b'])->getIterator();
+
+        self::assertSame(['a', null, 'b'], \iterator_to_array($iterator));
+    }
+
     public function testTraversable(): void
     {
         $expected = \range(1, 4);
