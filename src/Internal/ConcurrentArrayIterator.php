@@ -92,7 +92,8 @@ final class ConcurrentArrayIterator implements ConcurrentIterator
     public function getIterator(): \Traversable
     {
         while ($this->continue()) {
-            yield $this->getPosition() => $this->getValue();
+            $position = $this->getPosition();
+            yield $position => $this->values[$position];
         }
     }
 }
