@@ -107,19 +107,18 @@ final class QueueState implements \IteratorAggregate
 
         if ($cancellation) {
             $waiting = &$this->waiting;
+            $key = \array_key_last($waiting);
             $offset = &$this->positionOffset;
             $id = $cancellation->subscribe(static function (\Throwable $exception) use (
                 &$waiting,
                 &$offset,
+                $key,
                 $suspension,
             ): void {
-                foreach ($waiting as $key => $pending) {
-                    if ($pending === $suspension) {
-                        unset($waiting[$key]);
-                        ++$offset;
-                        $suspension->throw($exception);
-                        return;
-                    }
+                if (($waiting[$key] ?? null) === $suspension) {
+                    unset($waiting[$key]);
+                    ++$offset;
+                    $suspension->throw($exception);
                 }
             });
         }

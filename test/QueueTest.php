@@ -551,6 +551,32 @@ class QueueTest extends AsyncTestCase
         $future2->await();
     }
 
+    public function testCancellationAfterEarlierConsumerResumes(): void
+    {
+        $this->setTimeout(2);
+        $iterator = $this->queue->iterate();
+        $cancellation = new DeferredCancellation();
+
+        $first = async(fn () => $iterator->continue());
+        $second = async(function () use ($iterator) {
+            $iterator->continue();
+            return $iterator->getValue();
+        });
+        delay(0);
+
+        $this->queue->push(1);
+        self::assertTrue($first->await());
+
+        $third = async(fn () => $iterator->continue($cancellation->getCancellation()));
+        delay(0);
+        $cancellation->cancel();
+        $this->queue->push(2);
+        self::assertSame(2, $second->await());
+
+        $this->expectException(CancelledException::class);
+        $third->await();
+    }
+
     public function testCancellationThenEmitAdditionalValues(): void
     {
         $pipeline = $this->queue->pipe()->getIterator();
